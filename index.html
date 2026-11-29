@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi Interaktif - Persiapan Media Tanam Tanaman Obat</title>
+<style>
+:root{--green:#1f6b45;--leaf:#57a66b;--mint:#e7f5e9;--gold:#f5c75e;--ink:#183b2b;--cream:#fffaf0;--blue:#cdeeff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(#c9edff,#f7fff2 55%,#e6f4d8);color:var(--ink)}
+header{padding:18px 16px;text-align:center;background:linear-gradient(120deg,#155a39,#328a56);color:white}
+header h1{margin:0;font-size:clamp(1.35rem,3vw,2rem)}
+header p{margin:7px 0 0;font-size:.95rem}
+main{max-width:1050px;margin:18px auto;padding:0 14px}
+.progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.progress{height:10px;background:#d5e8d6;border-radius:99px;overflow:hidden;flex:1}
+.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.stage{background:#ffffffd9;border:2px solid #c6e3c8;border-radius:22px;overflow:hidden;box-shadow:0 10px 28px #23563818}
+.scene{position:relative;min-height:320px;height:clamp(320px,48vw,470px);overflow:hidden;background:linear-gradient(#9edcff 0 57%,#d7f0b4 57% 72%,#83c66f 72%);border-bottom:2px solid #c6e3c8}
+.sun{position:absolute;right:8%;top:9%;width:62px;height:62px;border-radius:50%;background:#ffe68a;box-shadow:0 0 0 14px #ffe68a44}
+.cloud{position:absolute;background:white;border-radius:50px;width:115px;height:28px;top:17%;left:12%;opacity:.9}
+.cloud:before,.cloud:after{content:"";position:absolute;background:white;border-radius:50%}
+.cloud:before{width:40px;height:40px;left:18px;top:-18px}.cloud:after{width:52px;height:52px;left:48px;top:-25px}
+.hill{position:absolute;bottom:23%;width:65%;height:42%;background:#78bd73;border-radius:50% 50% 0 0}
+.hill.one{left:-10%;}.hill.two{right:-15%;background:#64ac69}
+.ground{position:absolute;bottom:0;height:31%;width:100%;background:linear-gradient(#78bd55,#3d8e4c)}
+.worktable{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);width:min(70%,560px);height:15%;background:#b87942;border:6px solid #8c552f;border-radius:10px 10px 5px 5px;box-shadow:0 13px 0 #754522}
+.leg{position:absolute;bottom:0;left:28%;width:6%;height:19%;background:#8c552f}.leg.right{left:68%}
+.item{position:absolute;bottom:31%;font-size:clamp(2.5rem,7vw,5rem);filter:drop-shadow(0 5px 2px #26451f44);transition:transform .5s,opacity .5s}
+.soil{left:20%;}.compost{left:37%;}.sand{left:54%;}.pot{right:17%;font-size:clamp(3rem,8vw,6rem)}
+.label{position:absolute;bottom:22%;background:#fffdf0eF;padding:5px 10px;border-radius:12px;font-weight:700;font-size:.85rem;box-shadow:0 3px 8px #244c2a22}
+.label.l1{left:16%}.label.l2{left:34%}.label.l3{left:51%}.label.l4{right:13%}
+.character{position:absolute;bottom:28%;left:5%;font-size:clamp(3rem,9vw,6rem);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.mix{position:absolute;left:43%;bottom:35%;font-size:3.5rem;opacity:0;transform:scale(.6);transition:.6s}
+.scene.mixing .mix{opacity:1;transform:scale(1) rotate(12deg)}
+.scene.mixing .soil{transform:translate(50px,-15px)}.scene.mixing .compost{transform:translate(10px,-28px)}.scene.mixing .sand{transform:translate(-35px,-12px)}
+.scene.filling .pot{transform:scale(1.1)}
+.scene.filling .mix{opacity:1;left:55%;bottom:40%;font-size:2.5rem}
+.scene.ready .pot{transform:scale(1.18)}
+.scene.ready .mix{opacity:0}
+.caption{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(90%,650px);text-align:center;background:#ffffffeb;border:2px solid #fff;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 4px 14px #18442a22}
+.content{padding:20px}
+.kicker{color:var(--green);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.78rem}
+h2{margin:5px 0 8px;font-size:clamp(1.2rem,2.7vw,1.7rem)}
+.description{line-height:1.6;margin:0 0 14px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.step{border:1px solid #c9dfc9;border-radius:99px;padding:6px 11px;font-size:.85rem;background:#f5fbf4}
+.step.active{background:var(--green);color:white;border-color:var(--green)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:1rem;cursor:pointer}
+button:focus-visible{outline:3px solid #e8ae2c;outline-offset:3px}
+.primary{background:var(--green);color:white}.secondary{background:#e8f3e7;color:var(--green);border:1px solid #c8dfc9}
+.quiz{background:#fff7d9;border:2px solid #f0d27a;border-radius:16px;padding:16px;margin-top:15px}
+.quiz h3{margin:0 0 10px}.options{display:grid;gap:8px}
+.options button{text-align:left;background:white;border:1px solid #e1d6a8;color:var(--ink)}
+.options button:hover{background:#fff0b8}
+.feedback{font-weight:700;margin-top:10px;line-height:1.5}
+.result{display:none;text-align:center;background:#eaf8e8;border:2px solid #b6dcb7;border-radius:16px;padding:20px;margin-top:14px}
+.result strong{font-size:2rem;color:var(--green)}
+footer{text-align:center;color:#42664b;font-size:.82rem;padding:18px}
+@media(max-width:600px){.scene{min-height:300px}.caption{font-size:.88rem}.content{padding:15px}.character{left:1%}.label{font-size:.7rem;padding:4px 6px}.worktable{width:76%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Petualangan Penjaga Alam</h1>
+  <p>Simulasi Interaktif: Persiapan Media Tanam Tanaman Obat</p>
+</header>
+<main>
+  <div class="progress-wrap"><strong id="stepLabel">Adegan 1 dari 4</strong><div class="progress"><span id="progress"></span></div></div>
+  <section class="stage">
+    <div class="scene" id="scene">
+      <div class="sun"></div><div class="cloud"></div>
+      <div class="hill one"></div><div class="hill two"></div><div class="ground"></div>
+      <div class="caption" id="caption">Selamat datang di kebun tanaman obat!</div>
+      <div class="character">🧑‍🌾</div>
+      <div class="worktable"><div class="leg"></div><div class="leg right"></div></div>
+      <div class="item soil" id="soil">🪣</div><div class="item compost" id="compost">🍂</div><div class="item sand" id="sand">🪨</div>
+      <div class="item pot" id="pot">🪴</div><div class="mix" id="mix">🥄</div>
+      <div class="label l1">Tanah</div><div class="label l2">Kompos</div><div class="label l3">Bahan porous*</div><div class="label l4">Pot</div>
+    </div>
+    <div class="content">
+      <div class="kicker" id="kicker">Misi Persiapan</div>
+      <h2 id="title">Kenali bahan media tanam</h2>
+      <p class="description" id="desc">Media tanam membantu menopang tanaman, menyimpan air, dan menyediakan kondisi bagi akar untuk tumbuh. Pilih bahan yang sesuai dengan jenis tanaman obat.</p>
+      <div class="steps" id="steps">
+        <span class="step active">1. Kenali bahan</span><span class="step">2. Campurkan</span><span class="step">3. Isi pot</span><span class="step">4. Periksa</span>
+      </div>
+      <div class="controls">
+        <button class="secondary" id="back" disabled>← Sebelumnya</button>
+        <button class="primary" id="next">Mulai simulasi →</button>
+      </div>
+      <div class="quiz" id="quiz" style="display:none">
+        <h3>🎯 Tantangan Penjaga Alam</h3>
+        <p id="question">Apa fungsi media tanam?</p>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+      <div class="result" id="result">
+        <h2>🌟 Misi Selesai!</h2>
+        <p>Skor kamu</p><strong id="score">0/2</strong>
+        <p id="resultText">Kamu telah mempelajari dasar persiapan media tanam.</p>
+        <button class="primary" id="restart">Ulangi simulasi</button>
+      </div>
+    </div>
+  </section>
+  <p style="font-size:.85rem;line-height:1.5;color:#42664b">*Bahan porous seperti sekam bakar atau pasir dapat digunakan sesuai kebutuhan dan materi yang diajarkan. Komposisi media tanam perlu disesuaikan dengan jenis tanaman obat dan kondisi setempat.</p>
+</main>
+<footer>Media Pembelajaran Interaktif • Prakarya Kelas VIII SMP</footer>
+<script>
+const scenes=[
+ {k:"Misi Persiapan",t:"1. Kenali bahan media tanam",d:"Media tanam membantu menopang tanaman, menyimpan air, dan menyediakan kondisi bagi akar untuk tumbuh. Kenali bahan yang dapat digunakan: tanah, kompos matang, dan bahan porous sesuai kebutuhan tanaman.",cap:"Kenali bahan sebelum mulai mencampur.",cls:""},
+ {k:"Tahap 1",t:"2. Campurkan bahan",d:"Campurkan bahan media tanam secara merata sesuai petunjuk budidaya. Pastikan kompos yang digunakan telah matang dan bahan bersih dari sampah atau benda yang tidak diperlukan.",cap:"Aduk tanah, kompos, dan bahan pendukung hingga merata.",cls:"mixing"},
+ {k:"Tahap 2",t:"3. Isi wadah tanam",d:"Masukkan media ke dalam pot atau wadah tanam. Jangan memadatkan media secara berlebihan. Pastikan wadah memiliki lubang drainase agar kelebihan air dapat keluar.",cap:"Isi pot dengan media tanam yang telah disiapkan.",cls:"filling"},
+ {k:"Tahap 3",t:"4. Periksa kesiapan media",d:"Periksa apakah media cukup gembur, tidak tercampur sampah, dan memiliki drainase yang baik. Media siap digunakan untuk tahap penanaman sesuai jenis tanaman obat.",cap:"Media tanam siap digunakan untuk menanam!",cls:"ready"}
+];
+let index=0,score=0,answered={};
+const $=id=>document.getElementById(id);
+function render(){
+ const s=scenes[index];$("stepLabel").textContent=`Adegan ${index+1} dari ${scenes.length}`;
+ $("progress").style.width=((index+1)/scenes.length*100)+"%";
+ $("kicker").textContent=s.k;$("title").textContent=s.t;$("desc").textContent=s.d;$("caption").textContent=s.cap;
+ $("scene").className="scene "+s.cls;
+ [...$("steps").children].forEach((el,i)=>el.classList.toggle("active",i===index));
+ $("back").disabled=index===0;$("next").textContent=index===scenes.length-1?"Selesaikan simulasi ✓":"Lanjut adegan →";
+ $("quiz").style.display="none";$("result").style.display="none";
+}
+$("next").addEventListener("click",()=>{
+ if(index<scenes.length-1){index++;render();}else showQuiz();
+});
+$("back").addEventListener("click",()=>{if(index>0){index--;render();}});
+const questions=[
+ {q:"Apa fungsi utama media tanam?",o:["Menopang tanaman dan membantu menyediakan kondisi tumbuh bagi akar","Menggantikan semua kebutuhan cahaya","Membuat tanaman tidak perlu dirawat"],a:0,ex:"Media tanam menopang tanaman serta membantu menyediakan air, udara, dan kondisi bagi akar."},
+ {q:"Mengapa pot perlu memiliki lubang drainase?",o:["Agar media selalu tergenang","Agar kelebihan air dapat keluar","Agar akar tidak mendapatkan udara"],a:1,ex:"Drainase membantu mengeluarkan kelebihan air dan mengurangi risiko media terlalu jenuh."}
+];
+function showQuiz(){
+ $("quiz").style.display="block";$("result").style.display="none";$("question").textContent=questions[0].q;renderQuestion(0);
+ $("quiz").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderQuestion(n){
+ const q=questions[n];$("question").textContent=`Pertanyaan ${n+1}: ${q.q}`;$("options").innerHTML="";$("feedback").textContent="";
+ q.o.forEach((o,i)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+o;b.onclick=()=>{
+ if(answered[n])return;answered[n]=true;
+ if(i===q.a){score++;$("feedback").textContent="Benar! +1 poin. "+q.ex;$("feedback").style.color="#1f6b45";}
+ else{$("feedback").textContent="Belum tepat. Jawaban benar: "+String.fromCharCode(65+q.a)+". "+q.ex;$("feedback").style.color="#9b4d26";}
+ [...$("options").children].forEach(x=>x.disabled=true);
+ const nxt=document.createElement("button");nxt.className="primary";nxt.style.marginTop="8px";nxt.textContent=n===questions.length-1?"Lihat hasil":"Pertanyaan berikutnya";nxt.onclick=()=>n===questions.length-1?finish():renderQuestion(n+1);$("options").appendChild(nxt);
+ };$("options").appendChild(b);});
+}
+function finish(){
+ $("quiz").style.display="none";$("result").style.display="block";$("score").textContent=score+"/"+questions.length;
+ $("resultText").textContent=score===2?"Hebat! Kamu memahami dasar persiapan media tanam. Lencana Penjaga Kebun diberikan!":"Bagus sudah mencoba! Pelajari kembali fungsi media tanam dan drainase, lalu ulangi simulasi.";
+ $("result").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("restart").onclick=()=>{index=0;score=0;answered={};render();window.scrollTo({top:0,behavior:"smooth"});};
+render();
+</script>
+</body>
+</html>
