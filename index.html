@@ -8,9 +8,11 @@
 :root{--green:#1f6b45;--leaf:#57a66b;--mint:#e7f5e9;--gold:#f5c75e;--ink:#183b2b;--cream:#fffaf0;--blue:#cdeeff}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(#c9edff,#f7fff2 55%,#e6f4d8);color:var(--ink)}
-header{padding:18px 16px;text-align:center;background:linear-gradient(120deg,#155a39,#328a56);color:white}
+header{position:relative;padding:18px 16px;text-align:center;background:linear-gradient(120deg,#155a39,#328a56);color:white}
 header h1{margin:0;font-size:clamp(1.35rem,3vw,2rem)}
 header p{margin:7px 0 0;font-size:.95rem}
+.home-btn{position:absolute;left:16px;top:50%;transform:translateY(-50%);background:#ffffff24;color:white;border:1.5px solid #ffffff66;border-radius:12px;padding:8px 14px;font-size:.9rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:background .2s}
+.home-btn:hover{background:#ffffff3d}
 main{max-width:1050px;margin:18px auto;padding:0 14px}
 .progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .progress{height:10px;background:#d5e8d6;border-radius:99px;overflow:hidden;flex:1}
@@ -58,12 +60,17 @@ button:focus-visible{outline:3px solid #e8ae2c;outline-offset:3px}
 .feedback{font-weight:700;margin-top:10px;line-height:1.5}
 .result{display:none;text-align:center;background:#eaf8e8;border:2px solid #b6dcb7;border-radius:16px;padding:20px;margin-top:14px}
 .result strong{font-size:2rem;color:var(--green)}
+.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 footer{text-align:center;color:#42664b;font-size:.82rem;padding:18px}
+@media(max-width:768px){
+  .home-btn{position:static;transform:none;margin-bottom:10px}
+}
 @media(max-width:600px){.scene{min-height:300px}.caption{font-size:.88rem}.content{padding:15px}.character{left:1%}.label{font-size:.7rem;padding:4px 6px}.worktable{width:76%}}
 </style>
 </head>
 <body>
 <header>
+  <button type="button" class="home-btn" onclick="goHome()">🏠 Home</button>
   <h1>🌿 Petualangan Penjaga Alam</h1>
   <p>Simulasi Interaktif: Persiapan Media Tanam Tanaman Obat</p>
 </header>
@@ -101,7 +108,10 @@ footer{text-align:center;color:#42664b;font-size:.82rem;padding:18px}
         <h2>🌟 Misi Selesai!</h2>
         <p>Skor kamu</p><strong id="score">0/2</strong>
         <p id="resultText">Kamu telah mempelajari dasar persiapan media tanam.</p>
-        <button class="primary" id="restart">Ulangi simulasi</button>
+        <div class="result-actions">
+          <button class="secondary" onclick="goHome()">🏠 Kembali ke Home</button>
+          <button class="primary" id="restart">Ulangi simulasi</button>
+        </div>
       </div>
     </div>
   </section>
@@ -109,6 +119,16 @@ footer{text-align:center;color:#42664b;font-size:.82rem;padding:18px}
 </main>
 <footer>Media Pembelajaran Interaktif • Prakarya Kelas VIII SMP</footer>
 <script>
+function goHome(){
+  if(window.history.length > 1){
+    window.history.back();
+  }else if(document.referrer){
+    window.location.href = document.referrer;
+  }else{
+    window.close();
+  }
+}
+
 const scenes=[
  {k:"Misi Persiapan",t:"1. Kenali bahan media tanam",d:"Media tanam membantu menopang tanaman, menyimpan air, dan menyediakan kondisi bagi akar untuk tumbuh. Kenali bahan yang dapat digunakan: tanah, kompos matang, dan bahan porous sesuai kebutuhan tanaman.",cap:"Kenali bahan sebelum mulai mencampur.",cls:""},
  {k:"Tahap 1",t:"2. Campurkan bahan",d:"Campurkan bahan media tanam secara merata sesuai petunjuk budidaya. Pastikan kompos yang digunakan telah matang dan bahan bersih dari sampah atau benda yang tidak diperlukan.",cap:"Aduk tanah, kompos, dan bahan pendukung hingga merata.",cls:"mixing"},
